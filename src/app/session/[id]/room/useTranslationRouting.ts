@@ -33,6 +33,10 @@ function parseTranslationTrackName(
  * Subscribes/unsubscribes to audio tracks based on the listener's chosen
  * language. Encodes the routing predicate from grill Q8:
  *
+ *   hearOriginal (the listener's "聽原聲" switch) overrides everything below:
+ *   subscribe to every human mic and to no translator track. The agent keeps
+ *   translating for us, so translated captions still arrive.
+ *
  *   for each remote participant P (human or agent):
  *     - if P is human and (myLang === 'none' OR P.lang === myLang):
  *         subscribe to mic; never subscribe to a translator track for P
@@ -44,7 +48,7 @@ function parseTranslationTrackName(
  *                        source_identity belongs to a peer whose lang !== myLang
  *           else unsubscribe
  */
-export function useTranslationRouting(myLang: string) {
+export function useTranslationRouting(myLang: string, hearOriginal: boolean) {
   const room = useRoomContext();
 
   useEffect(() => {
@@ -60,9 +64,9 @@ export function useTranslationRouting(myLang: string) {
 
       for (const p of remotes) {
         if (p.kind === ParticipantKind.AGENT) {
-          applyAgentSubscriptions(p, myLang, peerLangs);
+          applyAgentSubscriptions(p, myLang, peerLangs, hearOriginal);
         } else {
-          applyHumanSubscriptions(p, myLang);
+          applyHumanSubscriptions(p, myLang, hearOriginal);
         }
       }
     };
@@ -85,12 +89,17 @@ export function useTranslationRouting(myLang: string) {
         room.off(event, handler);
       }
     };
-  }, [room, myLang]);
+  }, [room, myLang, hearOriginal]);
 }
 
-function applyHumanSubscriptions(p: RemoteParticipant, myLang: string) {
+function applyHumanSubscriptions(
+  p: RemoteParticipant,
+  myLang: string,
+  hearOriginal: boolean,
+) {
   const theirLang = p.attributes?.[PARTICIPANT_LANG_ATTR];
-  const hearNative = myLang === NATIVE_LANG || theirLang === myLang;
+  const hearNative =
+    hearOriginal || myLang === NATIVE_LANG || theirLang === myLang;
 
   for (const pub of p.audioTrackPublications.values()) {
     if (pub.source !== Track.Source.Microphone) continue;
@@ -102,6 +111,7 @@ function applyAgentSubscriptions(
   agent: RemoteParticipant,
   myLang: string,
   peerLangs: Map<string, string | undefined>,
+  hearOriginal: boolean,
 ) {
   for (const pub of agent.audioTrackPublications.values()) {
     const parsed = parseTranslationTrackName(pub.trackName);
@@ -110,7 +120,7 @@ function applyAgentSubscriptions(
       continue;
     }
 
-    if (myLang === NATIVE_LANG) {
+    if (hearOriginal || myLang === NATIVE_LANG) {
       setSubscribed(pub, false);
       continue;
     }

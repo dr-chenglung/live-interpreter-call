@@ -2,7 +2,13 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PICKER_LANGUAGES } from "@/lib/languages";
+import {
+  DEFAULT_LANG,
+  SUPPORTED_LANGUAGES,
+  langFromBrowser,
+  normalizeLang,
+} from "@/lib/languages";
+import { localeFor, makeT } from "@/lib/i18n";
 
 const STORAGE_KEY_NAME = "lt.displayName";
 const STORAGE_KEY_LANG = "lt.lang";
@@ -16,7 +22,7 @@ export default function PreFlightPage({
   const router = useRouter();
 
   const [displayName, setDisplayName] = useState("");
-  const [lang, setLang] = useState<string>("en");
+  const [lang, setLang] = useState<string>(DEFAULT_LANG);
   const [shareCopied, setShareCopied] = useState(false);
 
   // Restore last-used name + language so returning users skip retyping.
@@ -25,8 +31,16 @@ export default function PreFlightPage({
     const savedName = window.sessionStorage.getItem(STORAGE_KEY_NAME);
     const savedLang = window.sessionStorage.getItem(STORAGE_KEY_LANG);
     if (savedName) setDisplayName(savedName);
-    if (savedLang) setLang(savedLang);
+    // No saved language yet: guess from the browser, so a guest whose
+    // browser is in English sees this page in English from the start.
+    setLang(
+      savedLang ? normalizeLang(savedLang) : langFromBrowser(navigator.language),
+    );
   }, []);
+
+  // The page text follows the language picked below, so it switches as
+  // soon as someone picks theirs.
+  const t = makeT(localeFor(lang));
 
   function handleJoin() {
     if (!displayName.trim()) return;
@@ -50,24 +64,23 @@ export default function PreFlightPage({
     <div className="page">
       <div className="container">
         <h1 className="display display-lg enter" style={{ marginBottom: 8 }}>
-          Join the call
+          {t("joinTitle")}
         </h1>
         <p
           className="body enter-d1"
           style={{ marginBottom: 32 }}
         >
-          Pick your language — that&apos;s what you&apos;ll speak and what you&apos;ll
-          hear everyone else in.
+          {t("joinIntro")}
         </p>
 
         <div className="enter-d2" style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 32 }}>
           <label className="label" style={{ display: "block" }}>
-            Your name
+            {t("nameLabel")}
             <input
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="e.g. Jesse"
+              placeholder={t("namePlaceholder")}
               autoFocus
               className="select-field"
               style={{ marginTop: 8, backgroundImage: "none", paddingRight: 16 }}
@@ -76,16 +89,16 @@ export default function PreFlightPage({
           </label>
 
           <label className="label" style={{ display: "block" }}>
-            Language
+            {t("langLabel")}
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value)}
               className="select-field"
               style={{ marginTop: 8 }}
             >
-              {PICKER_LANGUAGES.map((l) => (
+              {SUPPORTED_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
-                  {l.flag} {l.name}
+                  {l.name}
                 </option>
               ))}
             </select>
@@ -99,18 +112,18 @@ export default function PreFlightPage({
             disabled={!displayName.trim()}
             id="join-btn"
           >
-            Join the call
+            {t("join")}
           </button>
           <button
             className="btn btn-outline"
             onClick={copyInviteLink}
           >
-            {shareCopied ? "Link copied!" : "Copy invite link"}
+            {shareCopied ? t("linkCopied") : t("copyLink")}
           </button>
         </div>
 
         <p className="mono enter-d4" style={{ marginTop: 32 }}>
-          Camera and mic stay off until you turn them on.
+          {t("mediaNote")}
         </p>
       </div>
     </div>

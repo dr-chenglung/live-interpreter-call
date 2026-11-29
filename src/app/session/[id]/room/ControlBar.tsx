@@ -6,6 +6,7 @@ import {
   useRoomContext,
 } from "@livekit/components-react";
 import { Track } from "livekit-client";
+import { useT } from "@/lib/i18n";
 import {
   CamOffIcon,
   CamOnIcon,
@@ -29,6 +30,7 @@ export default function ControlBar({
 }) {
   const { localParticipant, microphoneTrack, cameraTrack } = useLocalParticipant();
   const room = useRoomContext();
+  const t = useT();
   const [copied, setCopied] = useState(false);
 
   const micOn = !!microphoneTrack && !microphoneTrack.isMuted;
@@ -62,37 +64,37 @@ export default function ControlBar({
       <CtrlButton
         active={micOn}
         onClick={toggleMic}
-        label={micOn ? "Mic on" : "Mic off"}
+        label={micOn ? t("micOn") : t("micOff")}
         icon={micOn ? <MicOnIcon /> : <MicOffIcon />}
       />
       <CtrlButton
         active={camOn}
         onClick={toggleCam}
-        label={camOn ? "Camera on" : "Camera off"}
+        label={camOn ? t("camOn") : t("camOff")}
         icon={camOn ? <CamOnIcon /> : <CamOffIcon />}
       />
       <CtrlButton
         active={captionsOpen}
         onClick={onToggleCaptions}
-        label="Captions"
+        label={t("captions")}
         icon={<CaptionsIcon />}
       />
       <CtrlButton
         active={false}
         onClick={copyInvite}
-        label={copied ? "Copied" : "Invite"}
+        label={copied ? t("copied") : t("invite")}
         icon={<LinkIcon />}
       />
       <button
         className="ctrl ctrl--warning ctrl-leave"
         onClick={leave}
-        title="Leave the call"
-        aria-label="Leave"
+        title={t("leaveTitle")}
+        aria-label={t("leave")}
       >
         <span className="ctrl-icon">
           <LeaveIcon />
         </span>
-        <span>Leave</span>
+        <span>{t("leave")}</span>
       </button>
     </div>
   );

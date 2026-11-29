@@ -1,41 +1,59 @@
-import { NATIVE_LANG } from "./config";
-
 export interface Language {
+  /** BCP-47 code sent to Gemini as `targetLanguageCode`. */
   code: string;
+  /** Name written in the language itself, so every speaker can find theirs. */
   name: string;
-  flag: string;
 }
 
-/** Listener's choice for "no translation, hear everyone natively." */
-export const NATIVE_OPTION: Language = {
-  code: NATIVE_LANG,
-  name: "None — Native",
-  flag: "👂",
-};
+// The default language for a new participant.
+export const DEFAULT_LANG = "zh-TW";
 
+// No flag emoji: Windows does not draw flag emoji, it shows two letters
+// ("US English"). Each language is written in its own script instead.
+//
+// "zh-TW" asks Gemini for Traditional Chinese. Gemini still sometimes writes
+// Simplified characters, so the agent converts zh-TW captions with OpenCC
+// (translator/src/session.py).
 export const SUPPORTED_LANGUAGES: Language[] = [
-  { code: "en", name: "English", flag: "🇺🇸" },
-  { code: "es", name: "Spanish", flag: "🇪🇸" },
-  { code: "fr", name: "French", flag: "🇫🇷" },
-  { code: "de", name: "German", flag: "🇩🇪" },
-  { code: "it", name: "Italian", flag: "🇮🇹" },
-  { code: "pt", name: "Portuguese", flag: "🇧🇷" },
-  { code: "ja", name: "Japanese", flag: "🇯🇵" },
-  { code: "ko", name: "Korean", flag: "🇰🇷" },
-  { code: "zh", name: "Chinese", flag: "🇨🇳" },
-  { code: "ar", name: "Arabic", flag: "🇸🇦" },
-  { code: "hi", name: "Hindi", flag: "🇮🇳" },
-  { code: "ru", name: "Russian", flag: "🇷🇺" },
-  { code: "tr", name: "Turkish", flag: "🇹🇷" },
-  { code: "nl", name: "Dutch", flag: "🇳🇱" },
-  { code: "pl", name: "Polish", flag: "🇵🇱" },
-  { code: "sv", name: "Swedish", flag: "🇸🇪" },
+  { code: "zh-TW", name: "中文（繁體）" },
+  { code: "en", name: "English" },
+  { code: "ja", name: "日本語" },
+  { code: "ko", name: "한국어" },
+  { code: "es", name: "Español" },
+  { code: "fr", name: "Français" },
+  { code: "de", name: "Deutsch" },
+  { code: "it", name: "Italiano" },
+  { code: "pt", name: "Português" },
+  { code: "ar", name: "العربية" },
+  { code: "hi", name: "हिन्दी" },
+  { code: "ru", name: "Русский" },
+  { code: "tr", name: "Türkçe" },
+  { code: "nl", name: "Nederlands" },
+  { code: "pl", name: "Polski" },
+  { code: "sv", name: "Svenska" },
 ];
 
-/** Options shown in the pre-flight language picker. */
-export const PICKER_LANGUAGES: Language[] = [...SUPPORTED_LANGUAGES, NATIVE_OPTION];
-
 export function getLanguageByCode(code: string): Language | undefined {
-  if (code === NATIVE_OPTION.code) return NATIVE_OPTION;
   return SUPPORTED_LANGUAGES.find((lang) => lang.code === code);
+}
+
+/** A saved language that is no longer offered (e.g. the old "zh" or "none")
+ *  falls back to the default. */
+export function normalizeLang(code: string | null | undefined): string {
+  return code && getLanguageByCode(code) ? code : DEFAULT_LANG;
+}
+
+/** The display name of a language code, or the code itself if unknown. */
+export function langName(code: string | undefined): string {
+  if (!code) return "";
+  return getLanguageByCode(code)?.name ?? code;
+}
+
+/** A first guess at someone's language from their browser (e.g. "en-US"),
+ *  used before they pick one. */
+export function langFromBrowser(browserLang: string): string {
+  const lower = browserLang.toLowerCase();
+  if (lower.startsWith("zh")) return "zh-TW";
+  const base = lower.split("-")[0];
+  return getLanguageByCode(base) ? base : "en";
 }

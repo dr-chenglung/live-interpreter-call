@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocalParticipant } from "@livekit/components-react";
 import { Track } from "livekit-client";
+import { useT } from "@/lib/i18n";
 
 export default function SelfView() {
+  const t = useT();
   const { localParticipant, cameraTrack } = useLocalParticipant();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
@@ -28,7 +30,7 @@ export default function SelfView() {
     setCameraOn(false);
   }, [cameraTrack, localParticipant]);
 
-  const displayName = localParticipant?.name || "you";
+  const displayName = localParticipant?.name || t("you");
 
   return (
     <div className="self-view">

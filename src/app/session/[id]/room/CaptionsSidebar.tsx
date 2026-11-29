@@ -5,7 +5,8 @@ import {
   useRemoteParticipants,
   useTextStream,
 } from "@livekit/components-react";
-import { getLanguageByCode } from "@/lib/languages";
+import { langName } from "@/lib/languages";
+import { useT } from "@/lib/i18n";
 
 const TRANSLATION_TOPIC = "lk.translation";
 
@@ -20,6 +21,7 @@ export default function CaptionsSidebar({
   myLang: string;
   peerLangs: Map<string, string | undefined>;
 }) {
+  const t = useT();
   const { textStreams } = useTextStream(TRANSLATION_TOPIC);
   const remotes = useRemoteParticipants();
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -103,8 +105,6 @@ export default function CaptionsSidebar({
     bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
   }, [entries, open]);
 
-  const myLangInfo = getLanguageByCode(myLang);
-
   return (
     <aside
       className={`captions${open ? " open" : ""}`}
@@ -115,21 +115,20 @@ export default function CaptionsSidebar({
       <div className="captions-inner">
         <div className="captions-header">
           <span>
-            Captions {myLangInfo && `· ${myLangInfo.flag} ${myLangInfo.name}`}
+            {t("captionsTitle", { lang: langName(myLang) })}
           </span>
           <button
             className="captions-close"
             onClick={onClose}
-            aria-label="Close captions"
+            aria-label={t("closeCaptions")}
           >
-            Close
+            {t("close")}
           </button>
         </div>
         <div ref={bodyRef} className="captions-body">
           {entries.length === 0 ? (
             <div className="captions-empty">
-              No captions yet. Translation transcripts will appear here as
-              people speak.
+              {t("captionsEmpty")}
             </div>
           ) : (
             entries.map((entry) => (
@@ -140,7 +139,7 @@ export default function CaptionsSidebar({
                   </span>
                   {entry.sourceLang && (
                     <span className="captions-speaker-lang">
-                      {entry.sourceLang} → {myLang}
+                      {langName(entry.sourceLang)} → {langName(myLang)}
                     </span>
                   )}
                 </div>

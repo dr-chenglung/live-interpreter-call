@@ -1,9 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:wght@300;400&display=swap');
 
 :root {
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-mono: 'DM Mono', 'SF Mono', monospace;
+  /* Latin fonts first; Chinese falls back to the Traditional Chinese system
+     fonts (Microsoft JhengHei on Windows, PingFang TC on macOS). */
+  --font-display: 'Instrument Serif', Georgia, 'Noto Serif TC', 'PMingLiU', serif;
+  --font-body: 'DM Sans', 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif;
+  --font-mono: 'DM Mono', 'SF Mono', 'Microsoft JhengHei', 'PingFang TC', monospace;
 
   --bg: #F6F4F0;
   --bg-elevated: #EDEAE4;
@@ -494,6 +496,70 @@ body {
   color: var(--fg-ghost);
 }
 
+/* Is the translator agent in the room? */
+.agent-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agent-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3D8B4F;
+}
+
+.agent-status--off {
+  color: var(--warning);
+  cursor: help;
+}
+
+.agent-status--off .agent-status-dot {
+  background: var(--warning);
+}
+
+.chrome-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ——————————————————————————————————————
+   Hear mode: AI interpreter voice vs. original voice
+   —————————————————————————————————————— */
+
+.hear-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.hear-toggle-opt {
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--fg-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hear-toggle-opt + .hear-toggle-opt {
+  border-left: 1px solid var(--border);
+}
+
+.hear-toggle-opt:hover {
+  color: var(--fg);
+}
+
+.hear-toggle-opt--on,
+.hear-toggle-opt--on:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
 .room-stage {
   position: relative;
   overflow: hidden;
@@ -601,6 +667,43 @@ body {
   background: rgba(246, 244, 240, 0.12);
   border: 1px solid rgba(246, 244, 240, 0.16);
   color: var(--bg);
+}
+
+/* Whose voice the listener hears for this speaker, at the tile's top-left. */
+.tile-badge-corner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 52px; /* leave room for the mic-off icon at the top-right */
+  display: flex;
+}
+
+.tile-badge-corner .tile-badge {
+  background: rgba(26, 25, 23, 0.78);
+  border-color: transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+.tile-badge-corner .tile-badge {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The listener hears the AI interpreter for this speaker: dark while the
+   speaker is quiet, red only while they speak. */
+.tile-badge-corner .tile-badge--live {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Short labels replace the long ones on narrow screens. */
+.label-short {
+  display: none;
 }
 
 .tile-badge.connecting {
@@ -781,11 +884,6 @@ body {
   letter-spacing: 0.08em;
   font-size: 10px;
   color: var(--fg-tertiary);
-}
-
-.lang-pill-flag {
-  font-size: 14px;
-  line-height: 1;
 }
 
 .lang-pill-name {
@@ -999,5 +1097,94 @@ body {
 
   .btn-dark {
     width: 100%;
+  }
+}
+
+/* ——————————————————————————————————————
+   Call screen on narrow screens (phones)
+   —————————————————————————————————————— */
+
+@media (max-width: 640px) {
+  .label-long {
+    display: none;
+  }
+
+  .label-short {
+    display: inline;
+  }
+
+  /* Top bar: status on the first row, the two controls on the second. */
+  .room-chrome {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .chrome-meta {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .chrome-meta-wide {
+    display: none;
+  }
+
+  .chrome-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hear-toggle-opt {
+    padding: 7px 10px;
+  }
+
+  .lang-pill {
+    padding: 7px 10px;
+  }
+
+  .lang-pill-prefix {
+    display: none;
+  }
+
+  .room-stage {
+    padding: 12px 14px;
+  }
+
+  .self-view {
+    width: 112px;
+    bottom: 10px;
+    right: 10px;
+  }
+
+  /* Five buttons must fit in one row, so Leave is never cut off. */
+  .control-bar {
+    gap: 4px;
+    padding: 10px 6px;
+  }
+
+  .ctrl,
+  .ctrl-leave {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 8px 2px;
+    font-size: 10px;
+  }
+
+  .ctrl-leave {
+    margin-left: 4px;
+  }
+
+  /* Captions cover the call instead of squeezing it to a sliver, and sit
+     above the self-view. */
+  .room-shell--captions-open .captions {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 100vw;
+    z-index: 20;
+  }
+
+  .captions-inner {
+    width: 100vw;
   }
 }

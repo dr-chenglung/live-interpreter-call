@@ -1,6 +1,7 @@
 "use client";
 
-import { PICKER_LANGUAGES, getLanguageByCode } from "@/lib/languages";
+import { SUPPORTED_LANGUAGES, getLanguageByCode } from "@/lib/languages";
+import { useT } from "@/lib/i18n";
 import { ChevronDownIcon } from "./icons";
 
 export default function LanguagePill({
@@ -10,15 +11,13 @@ export default function LanguagePill({
   value: string;
   onChange: (lang: string) => void;
 }) {
+  const t = useT();
   const current = getLanguageByCode(value);
 
   return (
     <label className="lang-pill">
-      <span className="lang-pill-prefix">Lang</span>
-      <span className="lang-pill-flag" aria-hidden>
-        {current?.flag ?? "🌐"}
-      </span>
-      <span className="lang-pill-name">{current?.name ?? "Pick language"}</span>
+      <span className="lang-pill-prefix">{t("myLang")}</span>
+      <span className="lang-pill-name">{current?.name ?? t("chooseLang")}</span>
       <span className="lang-pill-chevron" aria-hidden>
         <ChevronDownIcon />
       </span>
@@ -26,11 +25,11 @@ export default function LanguagePill({
         className="lang-pill-select"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        aria-label="Listening language"
+        aria-label={t("langAria")}
       >
-        {PICKER_LANGUAGES.map((l) => (
+        {SUPPORTED_LANGUAGES.map((l) => (
           <option key={l.code} value={l.code}>
-            {l.flag} {l.name}
+            {l.name}
           </option>
         ))}
       </select>

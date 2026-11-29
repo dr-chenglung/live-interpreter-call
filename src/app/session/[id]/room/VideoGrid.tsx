@@ -7,9 +7,11 @@ import ParticipantTile from "./ParticipantTile";
 export default function VideoGrid({
   participants,
   myLang,
+  hearOriginal,
 }: {
   participants: RemoteParticipant[];
   myLang: string;
+  hearOriginal: boolean;
 }) {
   const layout = useMemo(() => deriveLayout(participants.length), [participants.length]);
 
@@ -22,7 +24,12 @@ export default function VideoGrid({
       }}
     >
       {participants.map((p) => (
-        <ParticipantTile key={p.identity} participant={p} myLang={myLang} />
+        <ParticipantTile
+          key={p.identity}
+          participant={p}
+          myLang={myLang}
+          hearOriginal={hearOriginal}
+        />
       ))}
     </div>
   );

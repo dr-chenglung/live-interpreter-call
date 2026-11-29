@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { localeFor, makeT, useBrowserLanguage } from "@/lib/i18n";
 
 // The session id doubles as the LiveKit room name, and the URL is the only
 // thing gating who can join the call — so it has to be unguessable.
@@ -31,6 +32,7 @@ function newSessionId(): string {
 export default function Home() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const t = makeT(localeFor(useBrowserLanguage()));
 
   function createSession() {
     setLoading(true);
@@ -42,7 +44,7 @@ export default function Home() {
       <div className="container" style={{ textAlign: "center" }}>
         {/* Title */}
         <h1 className="display display-xl enter" style={{ marginBottom: 24 }}>
-          <em>Live</em> Translate
+          <em>Live</em> Interpreter
         </h1>
 
         {/* Subtitle */}
@@ -50,8 +52,7 @@ export default function Home() {
           className="body enter-d1"
           style={{ maxWidth: 340, margin: "0 auto 48px" }}
         >
-          Multi-language video calls. Everyone picks their language.
-          Translation spins up on demand.
+          {t("tagline")}
         </p>
 
         {/* CTA */}
@@ -64,10 +65,10 @@ export default function Home() {
           >
             {loading ? (
               <>
-                <span className="spinner" /> Creating…
+                <span className="spinner" /> {t("creating")}
               </>
             ) : (
-              "Create session"
+              t("create")
             )}
           </button>
         </div>
@@ -85,9 +86,9 @@ export default function Home() {
         >
           <hr className="rule" />
           {[
-            "Pick your language and turn on your camera",
-            "Share the link with everyone joining the call",
-            "Each language pair spins up one Gemini session on demand",
+            t("step1"),
+            t("step2"),
+            t("step3"),
           ].map((text, i) => (
             <div key={i}>
               <div
@@ -112,7 +113,7 @@ export default function Home() {
 
         {/* Footer */}
         <p className="mono enter-d4" style={{ marginTop: 48 }}>
-          Powered by Gemini Live API + LiveKit
+          {t("poweredBy")}
         </p>
       </div>
     </div>

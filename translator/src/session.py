@@ -19,6 +19,7 @@ import random
 
 import websockets
 from livekit import rtc
+from opencc import OpenCC
 
 from audio import iter_pcm_for_gemini, make_audio_source, push_pcm_to_source
 from config import (
@@ -29,6 +30,11 @@ from config import (
 )
 
 logger = logging.getLogger("translator.session")
+
+# Gemini sometimes answers a "zh-TW" target with Simplified characters, so
+# captions for Traditional Chinese targets are converted (Taiwan wording).
+_TRADITIONAL_TARGETS = {"zh-TW", "zh-Hant", "zh-HK"}
+_s2tw = OpenCC("s2twp")
 
 
 GEMINI_WS_URL = (
@@ -345,6 +351,8 @@ class GeminiSession:
                 },
             )
             if text:
+                if self._target_lang in _TRADITIONAL_TARGETS:
+                    text = _s2tw.convert(text)
                 await writer.write(text)
             await writer.aclose()
         except Exception as exc:

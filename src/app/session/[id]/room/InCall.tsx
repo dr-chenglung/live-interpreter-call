@@ -8,13 +8,18 @@ import {
 } from "@livekit/components-react";
 import { ConnectionState, ParticipantKind, RoomEvent } from "livekit-client";
 import { PARTICIPANT_LANG_ATTR } from "@/lib/config";
-import { getLanguageByCode } from "@/lib/languages";
+import { langName } from "@/lib/languages";
+import { LocaleContext, localeFor, makeT, useT } from "@/lib/i18n";
 import { useTranslationRouting } from "./useTranslationRouting";
 import VideoGrid from "./VideoGrid";
 import SelfView from "./SelfView";
 import ControlBar from "./ControlBar";
 import LanguagePill from "./LanguagePill";
 import CaptionsSidebar from "./CaptionsSidebar";
+import HearModeToggle from "./HearModeToggle";
+
+// The listener's "聽原聲" choice, kept for the browser tab like name + lang.
+const STORAGE_KEY_HEAR_ORIGINAL = "lt.hearOriginal";
 
 export default function InCall({
   initialLang,
@@ -28,6 +33,16 @@ export default function InCall({
   const remotes = useRemoteParticipants();
   const [lang, setLang] = useState(initialLang);
   const [captionsOpen, setCaptionsOpen] = useState(false);
+  const [hearOriginal, setHearOriginal] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.sessionStorage.getItem(STORAGE_KEY_HEAR_ORIGINAL) === "true",
+  );
+
+  function changeHearOriginal(value: boolean) {
+    setHearOriginal(value);
+    window.sessionStorage.setItem(STORAGE_KEY_HEAR_ORIGINAL, String(value));
+  }
 
   // Push the local lang into participant attributes so the agent + peers see
   // it. setAttributes is silently dropped before the room is connected, so we
@@ -46,7 +61,7 @@ export default function InCall({
     };
   }, [room, localParticipant, lang]);
 
-  useTranslationRouting(lang);
+  useTranslationRouting(lang, hearOriginal);
 
   const humanRemotes = useMemo(
     () => remotes.filter((p) => p.kind !== ParticipantKind.AGENT),
@@ -60,13 +75,20 @@ export default function InCall({
     return map;
   }, [humanRemotes]);
 
-  const langInfo = getLanguageByCode(lang);
+  const locale = localeFor(lang);
+  const t = makeT(locale);
+  // The translator agent joins every room as an AGENT participant. If it is
+  // missing, nobody gets AI speech or captions, so say so instead of
+  // failing silently.
+  const agentPresent = remotes.some((p) => p.kind === ParticipantKind.AGENT);
+
   const inviteUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/session/${room.name}`
       : "";
 
   return (
+    <LocaleContext.Provider value={locale}>
     <div
       className={`room-shell${captionsOpen ? " room-shell--captions-open" : ""}`}
     >
@@ -74,19 +96,30 @@ export default function InCall({
         {/* Top chrome */}
         <header className="room-chrome">
           <div className="chrome-meta">
-            <span>
-              {humanRemotes.length + 1}{" "}
-              {humanRemotes.length === 0 ? "person" : "people"}
+            <span
+              className={`agent-status${agentPresent ? "" : " agent-status--off"}`}
+              title={agentPresent ? undefined : t("agentOffTitle")}
+            >
+              <span className="agent-status-dot" aria-hidden />
+              {agentPresent ? t("agentOn") : t("agentOff")}
             </span>
             <span className="divider">·</span>
-            <span>
-              Hearing in{" "}
+            <span>{t("people", { n: humanRemotes.length + 1 })}</span>
+            <span className="divider chrome-meta-wide">·</span>
+            <span className="chrome-meta-wide">
+              {hearOriginal ? t("metaOriginal") : t("metaTranslated")}{" "}
               <strong style={{ color: "var(--fg)", fontWeight: 500 }}>
-                {langInfo?.name ?? lang}
+                {langName(lang)}
               </strong>
             </span>
           </div>
-          <LanguagePill value={lang} onChange={setLang} />
+          <div className="chrome-actions">
+            <HearModeToggle
+              hearOriginal={hearOriginal}
+              onChange={changeHearOriginal}
+            />
+            <LanguagePill value={lang} onChange={setLang} />
+          </div>
         </header>
 
         {/* Stage */}
@@ -94,7 +127,11 @@ export default function InCall({
           {humanRemotes.length === 0 ? (
             <EmptyStage inviteUrl={inviteUrl} />
           ) : (
-            <VideoGrid participants={humanRemotes} myLang={lang} />
+            <VideoGrid
+              participants={humanRemotes}
+              myLang={lang}
+              hearOriginal={hearOriginal}
+            />
           )}
           <SelfView />
         </main>
@@ -116,10 +153,12 @@ export default function InCall({
         peerLangs={peerLangs}
       />
     </div>
+    </LocaleContext.Provider>
   );
 }
 
 function EmptyStage({ inviteUrl }: { inviteUrl: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -133,18 +172,15 @@ function EmptyStage({ inviteUrl }: { inviteUrl: string }) {
 
   return (
     <div className="empty-stage enter">
-      <span className="empty-stage-eyebrow">You&apos;re alone in here</span>
+      <span className="empty-stage-eyebrow">{t("alone")}</span>
       <h2 className="display display-lg" style={{ marginBottom: 12 }}>
-        Waiting for others
+        {t("waiting")}
       </h2>
-      <p className="body">
-        Share the link below. Translation spins up automatically when someone
-        joins with a different language.
-      </p>
+      <p className="body">{t("shareHint")}</p>
       <div className="invite-card">
         <div className="invite-card-url">{inviteUrl}</div>
         <button className="invite-card-btn" onClick={copy}>
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("copied") : t("copy")}
         </button>
       </div>
     </div>

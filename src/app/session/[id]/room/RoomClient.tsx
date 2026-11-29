@@ -9,6 +9,8 @@ import {
 } from "@livekit/components-react";
 import "@livekit/components-styles";
 import InCall from "./InCall";
+import { DEFAULT_LANG, normalizeLang } from "@/lib/languages";
+import { localeFor, makeT } from "@/lib/i18n";
 
 const STORAGE_KEY_NAME = "lt.displayName";
 const STORAGE_KEY_LANG = "lt.lang";
@@ -29,7 +31,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       : `peer-${Math.random().toString(36).slice(2, 10)}`,
   );
   const [displayName, setDisplayName] = useState<string>("");
-  const [initialLang, setInitialLang] = useState<string>("en");
+  const [initialLang, setInitialLang] = useState<string>(DEFAULT_LANG);
 
   // Pull name + lang chosen in the pre-flight screen. If missing, send the
   // user back to the pre-flight so they can pick.
@@ -42,7 +44,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       return;
     }
     setDisplayName(name);
-    setInitialLang(lang);
+    setInitialLang(normalizeLang(lang));
   }, [router, sessionId]);
 
   // Mint a LiveKit token.
@@ -55,7 +57,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       .then(async (res) => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.error || `Token request failed (${res.status})`);
+          throw new Error(body.error || String(res.status));
         }
         return res.json() as Promise<TokenResponse>;
       })
@@ -66,6 +68,8 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       .catch((err) => setError(err.message));
   }, [sessionId, identity, displayName]);
 
+  const t = makeT(localeFor(initialLang));
+
   function handleLeave() {
     router.push("/");
   }
@@ -75,13 +79,13 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       <div className="page">
         <div className="container" style={{ textAlign: "center" }}>
           <h1 className="display display-md" style={{ marginBottom: 16 }}>
-            Couldn&apos;t join the call
+            {t("joinFailed")}
           </h1>
           <p className="body" style={{ marginBottom: 24 }}>
-            {error}
+            {/^\d+$/.test(error) ? t("tokenFailed", { status: error }) : error}
           </p>
           <button className="btn btn-outline" onClick={() => router.push("/")}>
-            Back to home
+            {t("backHome")}
           </button>
         </div>
       </div>
@@ -93,7 +97,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       <div className="page">
         <div className="container" style={{ textAlign: "center" }}>
           <div className="spinner" style={{ margin: "0 auto 16px" }} />
-          <p className="mono">Connecting…</p>
+          <p className="mono">{t("connecting")}</p>
         </div>
       </div>
     );
@@ -118,7 +122,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
           audio would silently never play. StartAudio renders only while
           playback is blocked and calls room.startAudio() on click. */}
       <StartAudio
-        label="🔊 Tap to enable translated audio"
+        label={t("enableAudio")}
         className="btn"
         style={{
           position: "fixed",
