@@ -6,7 +6,7 @@
 |---|---|
 | `livekit-Gemini-live-chatbot` | 一個人和 AI 用語音對話，AI 看得到鏡頭畫面 |
 | `livekit-meet-multilang-caption-asr`（Let's Meet） | 多人會議，AI 把每句話變成字幕，需要時加上翻譯 |
-| `livekit-Gemini-live-meet-multilang-translate` | 多人會議，AI 把外語發言翻成你的語言，用語音說給你聽 |
+| `livekit-Gemini-live-meet-multilang-interpreter` | 多人會議，AI 把外語發言翻成你的語言，用語音說給你聽 |
 
 三個專案的共同點是都用 LiveKit 傳送即時影音，而且都分成「網頁前端」和「Python 的 AI 代理」兩部分。它們的差別在於 AI 代理裡怎麼處理聲音，以及處理結果用什麼方式送回給人。
 

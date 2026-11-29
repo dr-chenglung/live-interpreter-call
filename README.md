@@ -1,4 +1,4 @@
-# Live Translate
+# Live Interpreter Call
 
 Multi-language video calls. Everyone picks their language. Translation spins up on demand.
 
