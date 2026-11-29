@@ -607,27 +607,61 @@ body {
   display: block;
 }
 
+/* Camera off: a soft wash of the person's colour, with their name circle
+   in the middle. --avatar is set per person (src/lib/avatar.ts). */
 .tile-placeholder {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-bottom: 24px; /* keep the circle clear of the name bar */
   background:
-    repeating-linear-gradient(
-      45deg,
-      var(--bg-inset),
-      var(--bg-inset) 12px,
-      rgba(0, 0, 0, 0.015) 12px,
-      rgba(0, 0, 0, 0.015) 24px
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in srgb, var(--avatar) 26%, var(--bg)) 0%,
+      color-mix(in srgb, var(--avatar) 12%, var(--bg)) 45%,
+      color-mix(in srgb, var(--avatar) 5%, var(--bg)) 100%
     );
 }
 
-.tile-placeholder-initial {
-  font-family: var(--font-display);
-  font-size: clamp(60px, 9vw, 120px);
-  color: var(--fg-ghost);
-  letter-spacing: -0.04em;
+.tile-avatar {
+  width: clamp(64px, 8.5vw, 128px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--avatar);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(28px, 3.8vw, 56px);
+  line-height: 1;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--avatar) 14%, transparent),
+    0 10px 28px color-mix(in srgb, var(--avatar) 30%, transparent);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+/* While the person speaks, the circle pulses in their own colour. */
+.tile-speaking .tile-avatar {
+  animation: avatar-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes avatar-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--avatar) 22%, transparent),
+      0 10px 28px color-mix(in srgb, var(--avatar) 30%, transparent);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 0 14px color-mix(in srgb, var(--avatar) 16%, transparent),
+      0 10px 28px color-mix(in srgb, var(--avatar) 30%, transparent);
+    transform: scale(1.03);
+  }
 }
 
 .tile-name {
@@ -649,6 +683,13 @@ body {
   font-family: var(--font-body);
   font-size: 13px;
   pointer-events: none;
+}
+
+/* Camera off: the name sits on the light colour wash, so it needs no dark
+   shadow band. */
+.tile--no-camera .tile-name {
+  background: none;
+  color: var(--fg);
 }
 
 .tile-name-text {
@@ -778,13 +819,40 @@ body {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--fg-tertiary);
-  text-transform: uppercase;
+  gap: 6px;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--avatar) 22%, var(--bg)) 0%,
+    color-mix(in srgb, var(--avatar) 6%, var(--bg)) 100%
+  );
+}
+
+.self-view-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--avatar);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.self-view-name {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--fg-secondary);
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ——————————————————————————————————————

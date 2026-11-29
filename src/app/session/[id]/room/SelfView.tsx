@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocalParticipant } from "@livekit/components-react";
 import { Track } from "livekit-client";
 import { useT } from "@/lib/i18n";
+import { AVATAR_COLORS, initialOf } from "@/lib/avatar";
 
-export default function SelfView() {
+export default function SelfView({ color }: { color?: string }) {
   const t = useT();
   const { localParticipant, cameraTrack } = useLocalParticipant();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -43,8 +44,14 @@ export default function SelfView() {
         style={{ display: cameraOn ? "block" : "none" }}
       />
       {!cameraOn && (
-        <div className="self-view-empty">
-          <span>{displayName}</span>
+        <div
+          className="self-view-empty"
+          style={{ "--avatar": color ?? AVATAR_COLORS[0] } as CSSProperties}
+        >
+          <span className="self-view-avatar" aria-hidden>
+            {initialOf(displayName)}
+          </span>
+          <span className="self-view-name">{displayName}</span>
         </div>
       )}
     </div>

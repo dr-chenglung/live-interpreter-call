@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   useIsSpeaking,
   useParticipantAttributes,
@@ -9,14 +9,17 @@ import { Track, type RemoteParticipant } from "livekit-client";
 import { NATIVE_LANG, PARTICIPANT_LANG_ATTR } from "@/lib/config";
 import { langName } from "@/lib/languages";
 import { useT } from "@/lib/i18n";
+import { AVATAR_COLORS, initialOf } from "@/lib/avatar";
 import { MicOffIcon } from "./icons";
 
 export default function ParticipantTile({
   participant,
+  color,
   myLang,
   hearOriginal,
 }: {
   participant: RemoteParticipant;
+  color?: string;
   myLang: string;
   hearOriginal: boolean;
 }) {
@@ -80,10 +83,13 @@ export default function ParticipantTile({
   }, [participant]);
 
   const displayName = participant.name || participant.identity;
-  const initial = displayName.slice(0, 1).toUpperCase();
+  const initial = initialOf(displayName);
+  const avatarStyle = { "--avatar": color ?? AVATAR_COLORS[0] } as CSSProperties;
 
   return (
-    <div className={`tile${isSpeaking && micOn ? " tile-speaking" : ""}`}>
+    <div
+      className={`tile${isSpeaking && micOn ? " tile-speaking" : ""}${cameraOn ? "" : " tile--no-camera"}`}
+    >
       <video
         ref={videoRef}
         autoPlay
@@ -93,8 +99,10 @@ export default function ParticipantTile({
         style={{ display: cameraOn ? "block" : "none" }}
       />
       {!cameraOn && (
-        <div className="tile-placeholder">
-          <span className="tile-placeholder-initial">{initial}</span>
+        <div className="tile-placeholder" style={avatarStyle}>
+          <span className="tile-avatar" aria-hidden>
+            {initial}
+          </span>
         </div>
       )}
 

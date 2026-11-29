@@ -18,6 +18,7 @@ This is different from a meeting system with captions only: you listen to the tr
 | No translation for the same language | People who speak the same language hear each other's own voice. The translation model is not called, so there is no cost |
 | Only the languages people need | A translation starts only for languages that are in the meeting. When someone leaves or changes language, the system adjusts automatically |
 | 16 languages | 中文（繁體）, English, 日本語, 한국어, Español, Français, and more. Each language name is written in that language |
+| Colored name circles | When a camera is off, the tile shows the first letter of the name on a colored circle, one color per person, on a light background of the same color. Everyone sees the same colors |
 | Page language follows your language | People who pick Chinese see a Chinese page. Everyone else sees an English page. The translations are not affected |
 | Public invite address | `start.ps1` opens a public HTTPS address, so people on other computers can join with the invite link |
 
@@ -43,7 +44,7 @@ Most of the screens below show what Lin sees. Lin picked "中文（繁體）" (T
 
 ![Waiting for others](docs/images/demo-03-waiting.png)
 
-**④ Listening to the AI interpreter**: When others join, the top left of each tile shows what you hear. Emily's tile says "AI 口譯 · English → 中文（繁體）": you hear the AI's Chinese translation of her English. Professor Wang's tile says "原聲" (original voice), because you speak the same language. Click "字幕" (Captions) at the bottom to show the translated text on the right.
+**④ Listening to the AI interpreter**: When others join, people with the camera off are shown with a colored name circle. The top left of each tile shows what you hear. Emily's tile says "AI 口譯 · English → 中文（繁體）": you hear the AI's Chinese translation of her English. Professor Wang's tile says "原聲" (original voice), because you speak the same language. Click "字幕" (Captions) at the bottom to show the translated text on the right.
 
 ![AI interpreter with captions on the right](docs/images/demo-04-ai-interpreter.png)
 
@@ -51,7 +52,7 @@ Most of the screens below show what Lin sees. Lin picked "中文（繁體）" (T
 
 ![Original voice, translation in captions only](docs/images/demo-05-original-voice.png)
 
-**⑥ What Emily sees**: Emily picked English, so her page is in English. Lin's and Professor Wang's Chinese and Yuki's Japanese are translated into English for her, and the captions are in English too.
+**⑥ What Emily sees**: Emily picked English, so her page is in English. Each person's circle has the same color that Lin sees. Lin's and Professor Wang's Chinese and Yuki's Japanese are translated into English for her, and the captions are in English too.
 
 ![Emily's English page](docs/images/demo-06-english-view.png)
 

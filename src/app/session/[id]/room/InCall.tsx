@@ -10,6 +10,7 @@ import { ConnectionState, ParticipantKind, RoomEvent } from "livekit-client";
 import { PARTICIPANT_LANG_ATTR } from "@/lib/config";
 import { langName } from "@/lib/languages";
 import { LocaleContext, localeFor, makeT, useT } from "@/lib/i18n";
+import { assignAvatarColors } from "@/lib/avatar";
 import { useTranslationRouting } from "./useTranslationRouting";
 import VideoGrid from "./VideoGrid";
 import SelfView from "./SelfView";
@@ -75,6 +76,18 @@ export default function InCall({
     return map;
   }, [humanRemotes]);
 
+  // One colour per person for the name circles, the same in every browser.
+  const avatarColors = useMemo(
+    () =>
+      assignAvatarColors(
+        [localParticipant, ...humanRemotes].map((p) => ({
+          identity: p.identity,
+          joinedAt: p.joinedAt?.getTime() ?? 0,
+        })),
+      ),
+    [localParticipant, humanRemotes],
+  );
+
   const locale = localeFor(lang);
   const t = makeT(locale);
   // The translator agent joins every room as an AGENT participant. If it is
@@ -129,11 +142,12 @@ export default function InCall({
           ) : (
             <VideoGrid
               participants={humanRemotes}
+              avatarColors={avatarColors}
               myLang={lang}
               hearOriginal={hearOriginal}
             />
           )}
-          <SelfView />
+          <SelfView color={avatarColors.get(localParticipant.identity)} />
         </main>
 
         {/* Control bar */}

@@ -6,10 +6,12 @@ import ParticipantTile from "./ParticipantTile";
 
 export default function VideoGrid({
   participants,
+  avatarColors,
   myLang,
   hearOriginal,
 }: {
   participants: RemoteParticipant[];
+  avatarColors: Map<string, string>;
   myLang: string;
   hearOriginal: boolean;
 }) {
@@ -27,6 +29,7 @@ export default function VideoGrid({
         <ParticipantTile
           key={p.identity}
           participant={p}
+          color={avatarColors.get(p.identity)}
           myLang={myLang}
           hearOriginal={hearOriginal}
         />
