@@ -8,6 +8,12 @@ Live Interpreter Call 是一個多人視訊會議系統，會議裡有一位 AI 
 
 和只有字幕的會議系統不同，這裡的翻譯是「聽」的：不用一直盯著字幕，就像身邊有一位口譯員。想聽說話者本人的聲音也可以，切換成「聽原聲」，翻譯就只出現在字幕裡。
 
+## 示範影片
+
+點下面的圖片，會到 YouTube 觀看示範影片（1 分 28 秒，有聲音）。影片從林同學（中文）的角度，錄下一場真的四人會議，聽得到 AI 中文口譯和說話者的原聲；畫面上方的步驟說明會標出目前在展示哪個功能。
+
+[![Live Interpreter Call 示範影片](docs/images/video-cover.png)](https://youtu.be/-ZAvI0E1h-w)
+
 ## 主要功能
 
 | 功能 | 說明 |
@@ -198,7 +204,8 @@ uv run pytest
 | `translator/src/session.py` | 一條 Gemini Live 翻譯連線（一位說話者 → 一種語言） |
 | `start.ps1`、`stop.ps1` | Windows 的啟動和停止腳本 |
 | `docs/專案說明.md` | 更詳細的系統說明 |
-| `docs/images/` | README 用的執行畫面 |
+| `docs/images/` | README 用的執行畫面和影片封面 |
+| `docs/videos/live-interpreter-demo.mp4` | 示範影片的原始檔 |
 
 ## 部署
 

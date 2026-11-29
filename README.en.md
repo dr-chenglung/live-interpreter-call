@@ -8,6 +8,12 @@ Live Interpreter Call is a video meeting system for many people, with an AI inte
 
 This is different from a meeting system with captions only: you listen to the translation, so you do not need to read all the time. It works like having a human interpreter next to you. If you want to hear the speaker's own voice, switch to "Original voice". Then the translation appears only in the captions.
 
+## Demo video
+
+Click the picture below to watch the demo video on YouTube (1 min 28 s, with sound). It records a real meeting of four people from Lin's (Chinese) browser, so you hear the Chinese AI interpreter and the speakers' own voices. The step titles at the top show which feature is being shown. The step titles are in Chinese with a short English line on the right.
+
+[![Live Interpreter Call demo video](docs/images/video-cover.png)](https://youtu.be/-ZAvI0E1h-w)
+
 ## Main features
 
 | Feature | Description |
@@ -198,7 +204,8 @@ uv run pytest
 | `translator/src/session.py` | One Gemini Live translation connection (one speaker → one language) |
 | `start.ps1`, `stop.ps1` | Start and stop scripts for Windows |
 | `docs/專案說明.md` | A more detailed description of the system |
-| `docs/images/` | Screens used in this README |
+| `docs/images/` | Screens and the video cover used in this README |
+| `docs/videos/live-interpreter-demo.mp4` | The demo video file |
 
 ## Deploy
 
